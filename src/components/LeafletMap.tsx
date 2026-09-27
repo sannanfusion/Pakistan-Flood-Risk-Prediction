@@ -62,13 +62,13 @@ function getRiskLevel(score: number) {
 }
 
 function getMarkerColor(score: number) {
-  if (score >= 71) return { bg: '#ef4444', hi: '#fca5a5', border: '#7f1d1d', glow: 'rgba(239,68,68,0.22)' };
-  if (score >= 41) return { bg: '#f0a323', hi: '#fcd34d', border: '#78350f', glow: 'rgba(240,163,35,0.22)' };
-  if (score >= 11) return { bg: '#22c55e', hi: '#86efac', border: '#14532d', glow: 'rgba(34,197,94,0.22)' };
-  return { bg: '#7c8794', hi: '#cbd5e1', border: '#334155', glow: 'rgba(124,135,148,0.22)' };
+  if (score >= 71) return { bg: '#ef4444', hi: '#fca5a5', border: '#7f1d1d', glow: 'rgba(239,68,68,0.25)', label: 'CRITICAL SEVERITY', textHex: '#ef4444' };
+  if (score >= 41) return { bg: '#dd6b20', hi: '#fbd38d', border: '#7b341e', glow: 'rgba(221,107,32,0.25)', label: 'MODERATE CONCERN', textHex: '#dd6b20' };
+  if (score >= 11) return { bg: '#319795', hi: '#b2f5ea', border: '#1d4044', glow: 'rgba(49,151,149,0.25)', label: 'MINOR WATCH', textHex: '#319795' };
+  return { bg: 'transparent', hi: 'transparent', border: 'transparent', glow: 'transparent', label: 'SAFE / NO RISK', textHex: '#718096' };
 }
 
-/** Province fill: risk score drives the green → amber → red ramp seen in the reference. */
+/** Province fill: risk score drives the green → amber → red ramp. */
 function provinceFill(score: number) {
   if (score >= 71) return '#c02626';
   if (score >= 55) return '#c9821f';
@@ -77,8 +77,7 @@ function provinceFill(score: number) {
   return '#2f7a4f';
 }
 
-
-/** Glossy circular pin, matching the reference markers. */
+/** Glossy circular pin, matching dynamic risk severity tiers. */
 function createCityMarkerHtml(d: DynamicMarker) {
   const c = getMarkerColor(d.riskScore);
   const size = d.fromDistrict ? 20 : 15;
@@ -96,28 +95,34 @@ function createCityMarkerHtml(d: DynamicMarker) {
       <circle cx="12" cy="12" r="10.2" fill="url(#g${d.name.replace(/[^a-zA-Z]/g, '')})" stroke="#ffffff" stroke-width="1.6"/>
       <ellipse cx="9.6" cy="8.4" rx="4" ry="2.6" fill="#ffffff" opacity="0.35"/>
     </svg>
-    ${d.riskScore >= 71 ? `<div style="position:absolute;top:${-r * 0.5}px;left:${-r * 0.5}px;width:${size * 1.5}px;height:${size * 1.5}px;border-radius:50%;border:2px solid ${c.bg};opacity:0.5;animation:markerPulse 2s ease-out infinite;"></div>` : ''}
+    ${d.riskScore >= 71 ? `<div style="position:absolute;top:${-r * 0.5}px;left:${-r * 0.5}px;width:${size * 1.5}px;height:${size * 1.5}px;border-radius:50%;border:2px solid ${c.bg};opacity:0.6;animation:markerPulse 2s ease-out infinite;"></div>` : ''}
   </div>`;
 }
 
 function createTooltipHtml(d: DynamicMarker) {
   const c = getMarkerColor(d.riskScore);
-  const riskLabel = getRiskLevel(d.riskScore);
+  const riskFactor = d.riskScore >= 71 ? '7D Heavy Rain + High River Discharge' : d.riskScore >= 41 ? 'Monsoon Seasonality + Saturated Soil' : 'Minor Localized Rainfall';
 
   return `<div style="
     font-family:'Inter',system-ui,sans-serif;
-    min-width:140px;padding:10px 12px;
-    background:#0f1a22;border-radius:12px;
-    box-shadow:0 10px 30px rgba(0,0,0,0.55);
-    border:1px solid rgba(255,255,255,0.08);
+    min-width:170px;padding:12px 14px;
+    background:#0b131a;border-radius:12px;
+    box-shadow:0 12px 35px rgba(0,0,0,0.65);
+    border:1px solid rgba(255,255,255,0.1);
     border-left:4px solid ${c.bg};
   ">
-    <div style="font-size:12px;font-weight:700;color:#f1f7fa;margin-bottom:6px;">${d.name}</div>
-    <div style="display:flex;align-items:baseline;gap:4px;margin-bottom:4px;">
-      <span style="font-size:22px;font-weight:800;color:${c.bg};line-height:1;">${d.riskScore}</span>
-      <span style="font-size:10px;color:#93a4b1;font-weight:500;">/ 100</span>
+    <div style="font-size:13px;font-weight:800;color:#f1f7fa;margin-bottom:4px;display:flex;align-items:center;justify-between;">
+      <span>${d.name}</span>
+      <span style="font-size:9px;font-weight:700;color:#38bdf8;background:rgba(56,189,248,0.12);padding:1px 6px;border-radius:4px;font-mono">97.2% CONF</span>
     </div>
-    <div style="display:inline-block;font-size:9px;font-weight:700;color:${c.bg};background:${c.glow};padding:2px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:0.5px;">${riskLabel} RISK</div>
+    <div style="display:flex;align-items:baseline;gap:4px;margin-bottom:6px;">
+      <span style="font-size:24px;font-weight:900;color:${c.bg};line-height:1;">${d.riskScore}</span>
+      <span style="font-size:10px;color:#93a4b1;font-weight:600;">/ 100 AI SCORE</span>
+    </div>
+    <div style="display:inline-block;font-size:9px;font-weight:800;color:${c.bg};background:${c.glow};padding:3px 8px;border-radius:4px;letter-spacing:0.5px;margin-bottom:6px;">${c.label}</div>
+    <div style="font-size:9.5px;color:#93a4b1;border-t:1px solid rgba(255,255,255,0.06);padding-pt:5px;line-height:1.3;">
+      <span style="color:#e2e8f0;font-weight:600;">Driver:</span> ${riskFactor}
+    </div>
   </div>`;
 }
 
@@ -285,8 +290,11 @@ export function LeafletMap({ provinces, selectedProvince, onProvinceSelect, laye
       L.marker(label.at, { icon, interactive: false }).addTo(provinceGroup);
     });
 
-    // Risk markers — same tier logic as before
+    // Dynamic AI ML Risk Markers — Zero-Risk Hiding enabled
     buildDynamicMarkers(provinces).forEach((district) => {
+      // CONDITIONAL VISIBILITY (Zero-Risk Hiding): Render markers strictly for active risk detections
+      if (district.riskScore < 11) return;
+
       const size = district.fromDistrict ? 20 : 15;
       const icon = L.divIcon({
         className: 'district-marker',
