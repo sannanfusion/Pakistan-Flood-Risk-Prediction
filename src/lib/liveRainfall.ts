@@ -7,9 +7,6 @@
 export interface CityRain {
   name: string;
   province: string;
-  lat: number;
-  lng: number;
-  /** mm in the current hour */
   rainNow: number;
   /** mm accumulated today */
   rainToday: number;

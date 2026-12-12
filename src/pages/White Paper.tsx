@@ -16,7 +16,7 @@ import {
   Cpu,
 } from 'lucide-react';
 
-const PDF_PATH = '/Pakistan_Flood_Risk_Prediction_Research_Paper.pdf';
+const PDF_PATH = '/white-paper.pdf';
 
 const researchHighlights = [
   {
